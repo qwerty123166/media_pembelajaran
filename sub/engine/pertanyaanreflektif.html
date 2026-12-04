@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pertanyaan Reflektif</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: url("../../assets/halaman7.png") center center / cover no-repeat fixed, #e0f2fe;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 18px 40px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.15);
+      pointer-events: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .canvas-card {
+      width: 100%;
+      padding: 32px 26px 26px;
+      position: relative;
+      background: #fffdf3;
+      border: 4px solid #3a2412;
+      border-radius: 26px;
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.22), 0 0 0 6px #fffdf3;
+      transform: rotate(0.5deg);
+    }
+
+    .canvas-card::before {
+      content: "";
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      width: 90px;
+      height: 26px;
+      background: #ffe08a;
+      border: 3px solid #3a2412;
+      border-radius: 4px;
+      transform: translateX(-50%) rotate(-1deg);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    h1 {
+      color: #0f5d8f;
+      font-size: clamp(20px, 4.5vw, 26px);
+      font-weight: 900;
+      line-height: 1.3;
+      text-align: center;
+      margin-bottom: 6px;
+      text-shadow: 2px 2px 0 rgba(124, 200, 245, 0.45);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #52738c;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+
+    .field-card {
+      background: #ffffff;
+      border: 3px solid #1f6fa8;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 800;
+      color: #3a2412;
+      text-align: center;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 16px;
+      background: #fafcff;
+      border: 3px solid #c5dbea;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #1f6fa8;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #1f6fa8;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .option-btn.selected {
+      background: #eaf6ff;
+      border-color: #1f6fa8;
+      color: #0f5d8f;
+      transform: scale(1.02);
+      box-shadow: 0 0 0 4px rgba(31, 111, 168, 0.2), 4px 4px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .navigation {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-top: 32px;
+      transform: rotate(-0.5deg);
+    }
+
+    .nav-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      text-decoration: none;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      border: 3px solid #3a2412;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.20);
+    }
+
+    .back-button {
+      color: #1f6fa8;
+      background: #ffffff;
+    }
+
+    .back-button:hover {
+      background: #7cc8f5;
+      color: #ffffff;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .next-button {
+      color: #3a2412;
+      background: #ffbf33;
+    }
+
+    .next-button:hover:not(.disabled) {
+      background: #ffd95e;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .next-button.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+      filter: grayscale(0.5);
+    }
+
+    .nav-button:active:not(.disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .status-text {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1f6fa8;
+      margin-top: 15px;
+      min-height: 20px;
+    }
+
+    @media (max-width: 480px) {
+      .canvas-card { padding: 26px 16px 20px; border-width: 3px; transform: none; }
+      .canvas-card::before { width: 70px; height: 22px; top: -12px; }
+      .field-card { padding: 15px; }
+      .option-btn { font-size: 14px; padding: 14px; }
+      .navigation { flex-direction: column; transform: none; }
+      .nav-button { width: 100%; padding: 12px 16px; font-size: 14px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <section class="canvas-card">
+
+      <h1>Pertanyaan Reflektif</h1>
+      <p class="subtitle">Jawablah pertanyaan di bawah ini dengan jujur</p>
+
+      <div class="field-card">
+        <p class="question-text">
+          Menurutmu, judul lagu apa yang paling sesuai dengan cerita dalam video tadi?
+        </p>
+
+        <div class="options-container">
+          <button type="button" class="option-btn" onclick="selectOption(this, 'Jublak-Jublak Suweng')">
+            🎵 Jublak-Jublak Suweng
+          </button>
+          
+          <button type="button" class="option-btn" onclick="selectOption(this, 'Menthok-Menthok')">
+            🦆 Menthok-Menthok
+          </button>
+          
+          <button type="button" class="option-btn" onclick="selectOption(this, 'Gundul-Gundul Pacul')">
+            🌾 Gundul-Gundul Pacul
+          </button>
+        </div>
+        
+        <!-- Indikator Status Penyimpanan -->
+        <div class="status-text" id="saveStatus"></div>
+      </div>
+
+    </section>
+
+    <nav class="navigation">
+      <a href="ceritakankembali.html" class="nav-button back-button">← Kembali</a>
+      
+      <!-- Tombol Next Mulai dalam keadaan Terkunci (disabled) -->
+      <a href="refleksipengalaman.html" class="nav-button next-button disabled" id="nextButton">
+        Lanjut ke Refleksi →
+      </a>
+    </nav>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // KONFIGURASI
+    // ==========================================
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwp60rkEUVX94GTizBLXBWS_odCC0YFit3ZXj7x9T16fIzTVJ3iIxNd7e3O3wFgqOQPzg/exec';
+    const API_KEY = 'unikama2026';
+    const STORAGE_KEY = 'ceritakankembali_data';
+
+    let selectedAnswer = '';
+    let isSaving = false; // Mencegah klik ganda saat proses simpan
+
+    async function selectOption(element, answer) {
+      if (isSaving) return; // Jika sedang menyimpan, abaikan klik lain
+
+      // 1. Update UI Pilihan
+      const allOptions = document.querySelectorAll('.option-btn');
+      allOptions.forEach(btn => btn.classList.remove('selected'));
+      element.classList.add('selected');
+      
+      selectedAnswer = answer;
+      localStorage.setItem('refleksi_judul', selectedAnswer);
+
+      // 2. Kunci Tombol Next & Tampilkan Loading
+      const nextButton = document.getElementById('nextButton');
+      const saveStatus = document.getElementById('saveStatus');
+      
+      nextButton.classList.add('disabled'); // Pastikan tetap terkunci
+      saveStatus.innerText = '⏳ Menyimpan jawaban ke database...';
+      saveStatus.style.color = '#1f6fa8'; // Warna biru info
+
+      // 3. Ambil fileId
+      let fileId = null;
+      try {
+        const storedData = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (storedData && storedData.fileId) {
+          fileId = storedData.fileId;
+        }
+      } catch (e) {
+        console.error('Gagal membaca localStorage', e);
+      }
+
+      if (!fileId) {
+        saveStatus.innerText = '⚠️ Data siswa tidak ditemukan (fileId kosong).';
+        saveStatus.style.color = '#8a1f1f'; // Merah error
+        return; // Tombol Next tetap terkunci
+      }
+
+      // 4. Kirim ke GAS
+      isSaving = true;
+      // Nonaktifkan semua tombol opsi selama proses simpan agar siswa tidak ganti-ganti
+      allOptions.forEach(btn => btn.disabled = true);
+
+      try {
+        const res = await fetch(`${GAS_URL}?apiKey=${encodeURIComponent(API_KEY)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'update_refleksi_judul',
+            fileId: fileId,
+            judul: selectedAnswer
+          })
+        });
+        
+        const result = await res.json();
+        
+        if (result.success) {
+          // BERHASIL DISIMPAN: Buka kunci tombol Next
+          saveStatus.innerText = '✅ Jawaban berhasil disimpan!';
+          saveStatus.style.color = '#166534'; // Hijau sukses
+          nextButton.classList.remove('disabled'); 
+        } else {
+          throw new Error(result.message);
+        }
+      } catch (err) {
+        // GAGAL DISIMPAN: Tampilkan error, tombol Next tetap terkunci
+        saveStatus.innerText = '❌ Gagal menyimpan: ' + err.message;
+        saveStatus.style.color = '#8a1f1f';
+        // Izinkan siswa memilih ulang untuk mencoba lagi
+        allOptions.forEach(btn => btn.disabled = false);
+      } finally {
+        isSaving = false;
+      }
+    }
+  </script>
+
+</body>
+</html>
